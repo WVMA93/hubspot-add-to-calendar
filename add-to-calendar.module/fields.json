@@ -1,0 +1,250 @@
+[
+  {
+    "name": "event_title",
+    "label": "Event title",
+    "type": "text",
+    "required": true,
+    "locked": false,
+    "allow_new_line": false,
+    "validation_regex": "",
+    "default": "",
+    "help_text": "Changed the event details? Upload a new .ics file too."
+  },
+  {
+    "name": "start",
+    "label": "Start",
+    "type": "datetime",
+    "required": true,
+    "locked": false,
+    "step": 15,
+    "inline_help_text": "Changed the event details? Upload a new .ics file too.",
+    "default": null
+  },
+  {
+    "name": "end",
+    "label": "End",
+    "type": "datetime",
+    "required": false,
+    "locked": false,
+    "step": 15,
+    "inline_help_text": "Leave empty for a one-hour event, or a one-day event when All-day is on. For a multi-day all-day event, pick its last day.",
+    "help_text": "Changed the event details? Upload a new .ics file too.",
+    "default": null
+  },
+  {
+    "name": "all_day",
+    "label": "All-day event",
+    "type": "boolean",
+    "display": "toggle",
+    "required": false,
+    "locked": false,
+    "inline_help_text": "Uses only the dates of Start and End. Pick 12:00 as the time, so the date can't shift between time zones.",
+    "default": false
+  },
+  {
+    "name": "location",
+    "label": "Location",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "allow_new_line": false,
+    "validation_regex": "",
+    "inline_help_text": "Address or meeting link.",
+    "help_text": "Changed the event details? Upload a new .ics file too.",
+    "default": ""
+  },
+  {
+    "name": "description",
+    "label": "Description",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "allow_new_line": true,
+    "validation_regex": "^[\\s\\S]{0,300}$",
+    "inline_help_text": "Plain text, up to 300 characters. Longer text is cut off in the Google and Microsoft links.",
+    "default": "",
+    "help_text": "Changed the event details? Upload a new .ics file too."
+  },
+  {
+    "name": "ics_file",
+    "label": ".ics file",
+    "type": "file",
+    "picker": "file",
+    "required": false,
+    "locked": false,
+    "inline_help_text": "Changed the event details? Upload a new .ics file too.",
+    "help_text": "Used by the Apple / Outlook button. The button hides when this is empty.",
+    "default": null
+  },
+  {
+    "name": "show_intro",
+    "label": "Show intro text",
+    "type": "boolean",
+    "display": "toggle",
+    "required": false,
+    "locked": false,
+    "default": true
+  },
+  {
+    "name": "intro_text",
+    "label": "Intro text",
+    "type": "text",
+    "required": false,
+    "locked": false,
+    "allow_new_line": false,
+    "validation_regex": "",
+    "inline_help_text": "Leave empty for the default text.",
+    "visibility": {
+      "controlling_field_path": "show_intro",
+      "controlling_value_regex": "true",
+      "operator": "EQUAL"
+    },
+    "default": ""
+  },
+  {
+    "name": "buttons_shown",
+    "label": "Buttons shown",
+    "type": "choice",
+    "multiple": true,
+    "display": "checkbox",
+    "required": false,
+    "locked": false,
+    "choices": [
+      [
+        "google",
+        "Google Calendar"
+      ],
+      [
+        "microsoft365",
+        "Microsoft 365"
+      ],
+      [
+        "ics",
+        "Apple / Outlook (.ics)"
+      ],
+      [
+        "outlookcom",
+        "Outlook.com"
+      ]
+    ],
+    "default": [
+      "google",
+      "microsoft365",
+      "ics"
+    ]
+  },
+  {
+    "type": "group",
+    "name": "styling",
+    "label": "Labels & styling",
+    "expanded": false,
+    "children": [
+      {
+        "name": "label_google",
+        "label": "Google button label",
+        "type": "text",
+        "required": false,
+        "locked": false,
+        "inline_help_text": "Leave empty for the default label.",
+        "default": ""
+      },
+      {
+        "name": "label_microsoft365",
+        "label": "Microsoft 365 button label",
+        "type": "text",
+        "required": false,
+        "locked": false,
+        "inline_help_text": "Leave empty for the default label.",
+        "default": ""
+      },
+      {
+        "name": "label_ics",
+        "label": "Apple / Outlook button label",
+        "type": "text",
+        "required": false,
+        "locked": false,
+        "inline_help_text": "Leave empty for the default label.",
+        "default": ""
+      },
+      {
+        "name": "label_outlookcom",
+        "label": "Outlook.com button label",
+        "type": "text",
+        "required": false,
+        "locked": false,
+        "inline_help_text": "Leave empty for the default label.",
+        "default": ""
+      },
+      {
+        "name": "alignment",
+        "label": "Alignment",
+        "type": "choice",
+        "display": "select",
+        "required": false,
+        "locked": false,
+        "choices": [
+          [
+            "center",
+            "Center"
+          ],
+          [
+            "left",
+            "Left"
+          ]
+        ],
+        "default": "center"
+      },
+      {
+        "name": "button_color",
+        "label": "Button color",
+        "type": "color",
+        "required": false,
+        "locked": false,
+        "default": {
+          "color": "#1F2328",
+          "opacity": 100
+        }
+      },
+      {
+        "name": "button_text_color",
+        "label": "Button text color",
+        "type": "color",
+        "required": false,
+        "locked": false,
+        "default": {
+          "color": "#ffffff",
+          "opacity": 100
+        }
+      },
+      {
+        "name": "intro_text_color",
+        "label": "Intro text color",
+        "type": "color",
+        "required": false,
+        "locked": false,
+        "default": {
+          "color": "#333333",
+          "opacity": 100
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "testing",
+    "label": "Testing",
+    "expanded": false,
+    "children": [
+      {
+        "name": "show_link_details",
+        "label": "Show link details in the editor",
+        "type": "boolean",
+        "display": "toggle",
+        "required": false,
+        "locked": false,
+        "inline_help_text": "Shows the stored times and every generated link below the buttons. Only visible in the editor, never in sent emails.",
+        "default": false
+      }
+    ]
+  }
+]

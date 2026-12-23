@@ -1,0 +1,27 @@
+{
+  "label": "Add to calendar",
+  "content_types": [
+    "EMAIL"
+  ],
+  "host_template_types": [
+    "EMAIL"
+  ],
+  "global": false,
+  "is_available_for_new_content": true,
+  "css_assets": [],
+  "js_assets": [],
+  "inline_help_text": "Adds calendar buttons for Google, Microsoft 365 and Apple / Outlook. After changing any event detail, upload a new .ics file and pick it below.",
+  "categories": [
+    "forms_and_buttons"
+  ],
+  "content_tags": [
+    {
+      "name": "BUTTONS",
+      "source": "USER"
+    },
+    {
+      "name": "EMAIL",
+      "source": "USER"
+    }
+  ]
+}

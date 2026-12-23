@@ -1,0 +1,189 @@
+{#
+  Add-to-calendar buttons for HubSpot marketing emails.
+
+  Timed events go out in UTC, formatted from the stored timestamp.
+  All-day events take their dates in the account's time zone. The exclusive end day is added at noon UTC,
+  so a daylight-saving change can't move it to the wrong date.
+  Every link parameter replaces "+" with "%20", so no calendar shows a literal "+" for a space.
+  The description is capped, because click tracking makes each link several times longer.
+#}
+
+{% set one_hour = 3600000 %}
+{% set one_day = 86400000 %}
+{% set description_cap = 300 %}
+{% set local_tz = local_time_zone if local_time_zone else "UTC" %}
+
+{# Default texts. Edit these to change the defaults, or override them per email in the module fields. #}
+
+{% set text = {
+  "intro": "Add this event to your calendar",
+  "google": "Google Calendar",
+  "microsoft365": "Microsoft 365",
+  "ics": "Apple / Outlook (.ics)",
+  "outlookcom": "Outlook.com",
+  "editor_hint": "Add an event title and start time to show the calendar buttons.",
+  "no_buttons_hint": "No buttons to show. Tick a button under Buttons shown, or pick an .ics file.",
+  "ics_missing_hint": "The Apple / Outlook button is hidden because no .ics file is picked.",
+  "end_hint": "End is not after Start, so the event uses a default length: one hour, or one day when All-day is on."
+} %}
+
+{% set hint_style = "margin:0 0 8px 0; padding:12px; font-family:Arial, sans-serif; font-size:13px; color:#333333; background-color:#f5f5f5; border:1px dashed #333333;" %}
+
+{# Trimmed text values, so a field holding only spaces counts as empty. #}
+
+{% set event_title = (module.event_title if module.event_title else "")|trim %}
+{% set location_text = (module.location if module.location else "")|trim %}
+{% set description_raw = (module.description if module.description else "")|trim %}
+{% set intro_custom = (module.intro_text if module.intro_text else "")|trim %}
+{% set label_google = (module.styling.label_google if module.styling.label_google else "")|trim %}
+{% set label_microsoft365 = (module.styling.label_microsoft365 if module.styling.label_microsoft365 else "")|trim %}
+{% set label_ics = (module.styling.label_ics if module.styling.label_ics else "")|trim %}
+{% set label_outlookcom = (module.styling.label_outlookcom if module.styling.label_outlookcom else "")|trim %}
+
+{# Cuts at a word. Text with few spaces, such as Japanese, is cut at the exact length. #}
+
+{% set description_text = description_raw|truncate(description_cap, False, "...") %}
+{% if description_raw|length > description_cap and description_text|length < description_cap / 2 %}
+  {% set description_text = description_raw|truncate(description_cap, True, "...") %}
+{% endif %}
+
+{% if event_title and module.start %}
+
+  {#
+    All-day events compare calendar dates. Timed events compare exact times.
+    An invalid End falls back to Start for all-day events and to one hour later for timed events.
+  #}
+
+  {% set start_day = module.start|format_datetime("yyyy-MM-dd", local_tz) %}
+
+  {% if module.all_day %}
+    {% set end_day_picked = module.end|format_datetime("yyyy-MM-dd", local_tz) if module.end else "" %}
+    {% set end_is_valid = module.end and end_day_picked >= start_day %}
+    {% set end = module.end if end_is_valid else module.start %}
+  {% else %}
+    {% set end_is_valid = module.end and module.end > module.start %}
+    {% set end = module.end if end_is_valid else (module.start + one_hour) %}
+  {% endif %}
+
+  {% set title = event_title|urlencode|replace("+", "%20") %}
+  {% set details = description_text|urlencode|replace("+", "%20") %}
+  {% set location = location_text|urlencode|replace("+", "%20") %}
+
+  {% if module.all_day %}
+    {% set end_day = end|format_datetime("yyyy-MM-dd", local_tz) %}
+    {% set end_exclusive = (end_day ~ "T12:00:00+0000")|strtotime("yyyy-MM-dd'T'HH:mm:ssZ")|unixtimestamp + one_day %}
+    {% set google_dates = start_day|replace("-", "") ~ "/" ~ end_exclusive|format_datetime("yyyyMMdd", "UTC") %}
+    {% set ms_dates = "startdt=" ~ start_day ~ "&enddt=" ~ end_exclusive|format_datetime("yyyy-MM-dd", "UTC") ~ "&allday=true" %}
+  {% else %}
+    {% set google_dates = module.start|format_datetime("yyyyMMdd'T'HHmmss'Z'", "UTC") ~ "/" ~ end|format_datetime("yyyyMMdd'T'HHmmss'Z'", "UTC") %}
+    {% set ms_dates = "startdt=" ~ module.start|format_datetime("yyyy-MM-dd'T'HH:mm:ss'Z'", "UTC") ~ "&enddt=" ~ end|format_datetime("yyyy-MM-dd'T'HH:mm:ss'Z'", "UTC") %}
+  {% endif %}
+
+  {% set google_url = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" ~ title ~ "&dates=" ~ google_dates ~ "&details=" ~ details ~ "&location=" ~ location %}
+  {% set ms_query = "path=/calendar/action/compose&rru=addevent&subject=" ~ title ~ "&" ~ ms_dates ~ "&body=" ~ details ~ "&location=" ~ location %}
+
+  {% set buttons = [] %}
+
+  {% if "google" in module.buttons_shown %}
+    {% do buttons.append({
+      "url": google_url,
+      "label": label_google if label_google else text.google
+    }) %}
+  {% endif %}
+
+  {% if "microsoft365" in module.buttons_shown %}
+    {% do buttons.append({
+      "url": "https://outlook.office.com/calendar/0/deeplink/compose?" ~ ms_query,
+      "label": label_microsoft365 if label_microsoft365 else text.microsoft365
+    }) %}
+  {% endif %}
+
+  {% if "ics" in module.buttons_shown and module.ics_file %}
+    {% do buttons.append({
+      "url": module.ics_file,
+      "label": label_ics if label_ics else text.ics
+    }) %}
+  {% endif %}
+
+  {% if "outlookcom" in module.buttons_shown %}
+    {% do buttons.append({
+      "url": "https://outlook.live.com/calendar/0/deeplink/compose?" ~ ms_query,
+      "label": label_outlookcom if label_outlookcom else text.outlookcom
+    }) %}
+  {% endif %}
+
+  {% set align = "left" if module.styling.alignment == "left" else "center" %}
+  {% set button_bg = module.styling.button_color.color if module.styling.button_color.color else "#1F2328" %}
+  {% set button_fg = module.styling.button_text_color.color if module.styling.button_text_color.color else "#ffffff" %}
+  {% set intro_fg = module.styling.intro_text_color.color if module.styling.intro_text_color.color else "#333333" %}
+  {% set intro = (intro_custom if intro_custom else text.intro) if module.show_intro else "" %}
+
+  {# Editor-only warnings. Recipients never see these. #}
+
+  {% if is_in_editor and "ics" in module.buttons_shown and not module.ics_file %}
+    <p style="{{ hint_style }}">{{ text.ics_missing_hint }}</p>
+  {% endif %}
+
+  {% if is_in_editor and module.end and not end_is_valid %}
+    <p style="{{ hint_style }}">{{ text.end_hint }}</p>
+  {% endif %}
+
+  {% if buttons %}
+
+    {#
+      Each button is its own inline-block table, so buttons wrap on phones and stay top-aligned.
+      Outlook on Windows ignores inline-block, so the mso rows stack the buttons with a gap,
+      and mso-padding-alt gives the cell the padding Outlook drops from the link.
+    #}
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      {% if intro %}
+      <tr>
+        <td align="{{ align }}" style="padding:0 0 12px 0; font-family:Arial, sans-serif; font-size:15px; line-height:150%; color:{{ intro_fg }}; text-align:{{ align }};">
+          {{ intro|escape_html }}
+        </td>
+      </tr>
+      {% endif %}
+      <tr>
+        <td align="{{ align }}" style="text-align:{{ align }}; font-size:0;">
+          <!--[if mso]><table role="presentation" align="{{ align }}" cellpadding="0" cellspacing="0" border="0"><![endif]-->
+          {% for button in buttons %}
+          <!--[if mso]><tr><td style="padding:4px 0;"><![endif]-->
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-block; vertical-align:top; margin:4px;">
+            <tr>
+              <td align="center" bgcolor="{{ button_bg }}" style="background-color:{{ button_bg }}; border-radius:8px; mso-padding-alt:12px 18px; font-size:16px; line-height:20px;">
+                <a href="{{ button.url|escape_url }}" target="_blank" style="display:inline-block; padding:12px 18px; font-family:Arial, sans-serif; font-size:16px; font-weight:bold; line-height:20px; color:{{ button_fg }}; text-decoration:none; border-radius:8px;">{{ button.label|escape_html }}</a>
+              </td>
+            </tr>
+          </table>
+          <!--[if mso]></td></tr><![endif]-->
+          {% endfor %}
+          <!--[if mso]></table><![endif]-->
+        </td>
+      </tr>
+    </table>
+
+  {% elif is_in_editor %}
+    <p style="{{ hint_style }}">{{ text.no_buttons_hint }}</p>
+  {% endif %}
+
+  {# Test aid: shows the raw values, every generated link and its length, in the editor only. #}
+
+  {% if is_in_editor and module.testing.show_link_details %}
+    <div style="margin-top:12px; padding:12px; font-family:Menlo, Consolas, monospace; font-size:11px; line-height:150%; color:#333333; background-color:#f5f5f5; border:1px dashed #333333; word-break:break-all;">
+      <strong>Time zone for all-day dates:</strong> {{ local_tz|escape_html }}<br>
+      <strong>Start (raw):</strong> {{ module.start|pprint|escape_html }}<br>
+      <strong>End (raw):</strong> {{ module.end|pprint|escape_html }}<br>
+      <strong>End used:</strong> {{ end|pprint|escape_html }}<br>
+      <strong>Google dates:</strong> {{ google_dates|escape_html }}<br>
+      <strong>Microsoft dates:</strong> {{ ms_dates|escape_html }}<br>
+      <strong>Description used:</strong> {{ description_text|length }} characters (limit {{ description_cap }})<br>
+      {% for button in buttons %}
+      <strong>{{ button.label|escape_html }} ({{ button.url|length }} characters before tracking):</strong> {{ button.url|escape_html }}<br>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+{% elif is_in_editor %}
+  <p style="{{ hint_style }}">{{ text.editor_hint }}</p>
+{% endif %}

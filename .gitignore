@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# HubSpot CLI
+.hs/
+hubspot.config.yml
+
+# Generated files
+ics/
+
+# Python and system files
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
